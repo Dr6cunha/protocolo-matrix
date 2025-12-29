@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Protocolo Matrix - Tático</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+        
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background-color: #000;
+            color: #e0e0e0;
+            overflow: hidden;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* --- CHASSIS DO CELULAR --- */
+        .phone-chassis {
+            width: 360px;
+            height: 720px;
+            max-width: 95vw;
+            max-height: 95vh;
+            background: #0a0a0a;
+            border-radius: 35px;
+            box-shadow: 
+                0 0 0 2px #111,
+                0 0 20px rgba(0, 255, 0, 0.1);
+            position: relative;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #1f2f1f;
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 25px;
+            background: #000;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            z-index: 60;
+        }
+        
+        .screen-content {
+            background-color: #000500;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 25px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #003300;
+        }
+
+        /* --- BACKGROUND & EFEITOS --- */
+        #matrix-bg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .scanline {
+            width: 100%;
+            height: 4px;
+            background: rgba(0, 255, 0, 0.1);
+            position: absolute;
+            top: 0;
+            animation: scan 4s linear infinite;
+            pointer-events: none;
+            z-index: 5;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);
+        }
+        @keyframes scan { to { top: 100%; } }
+
+        /* --- UI ELEMENTS --- */
+        .header-ui {
+            margin-bottom: 10px;
+            text-align: center;
+            z-index: 10;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 0.85rem;
+            color: #00ff00;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+
+        /* --- GRADE TÁTICA --- */
+        #matrix-grid {
+            display: flex;
+            gap: 4px;
+            z-index: 10;
+            padding: 10px;
+            background: rgba(0, 10, 0, 0.6);
+            border-radius: 4px;
+            border: 1px solid rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.05);
+        }
+
+        .matrix-col {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: center;
+            position: relative;
+        }
+
+        .prob-indicator {
+            position: absolute;
+            top: -18px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.6rem;
+            color: #335533;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        .matrix-col.active .prob-indicator {
+            color: #00ff00;
+            text-shadow: 0 0 5px rgba(0,255,0,0.8);
+        }
+
+        .matrix-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: #000;
+            border: 1px solid #003300;
+            color: #004400;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.1s;
+            position: relative;
+        }
+
+        .matrix-col.active .matrix-btn {
+            color: #00ff00;
+            border-color: #005500;
+            text-shadow: 0 0 2px #00ff00;
+        }
+
+        .matrix-col.active .matrix-btn.led-scan {
+            background: #002200;
+            color: #fff;
+            text-shadow: 0 0 8px #fff, 0 0 12px #00ff00;
+            border-color: #00ff00;
+            box-shadow: inset 0 0 5px rgba(0, 255, 0, 0.5);
+            z-index: 5;
+        }
+
+        .matrix-col.locked {
+            opacity: 0.2;
+            pointer-events: none;
+            filter: blur(1px);
+        }
+
+        .matrix-col.completed .matrix-btn {
+            opacity: 0.2;
+            color: #003300;
+            border-color: #002200;
+        }
+        .matrix-col.completed .matrix-btn.correct {
+            opacity: 1;
+            background: #00ff00 !important;
+            color: #000 !important;
+            box-shadow: 0 0 20px #00ff00;
+            font-weight: 900;
+            z-index: 20;
+            transform: scale(1.1);
+        }
+
+        .matrix-btn.wrong {
+            background: #ff0000 !important;
+            color: #fff !important;
+            border-color: #ff0000 !important;
+            box-shadow: 0 0 20px #ff0000;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* --- OVERLAYS --- */
+        .overlay-screen {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.95);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .overlay-visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* TELA DE INTRODUÇÃO */
+        #intro-screen {
+            background: #000;
+            z-index: 90;
+        }
+        .intro-visible {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+        .intro-hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        .glitch-text {
+            position: relative;
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        /* Footer Controls */
+        .footer-controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+            z-index: 20;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .btn-action {
+            border: 1px solid #333;
+            background: #000;
+            color: #555;
+            padding: 8px 16px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-action:hover {
+            color: #fff;
+            border-color: #fff;
+        }
+        .btn-giveup:hover {
+            color: #ff0000;
+            border-color: #ff0000;
+        }
+
+        /* Botão Iniciar Estilizado */
+        .start-btn-glow {
+            px-12 py-4 bg-black border border-green-500 text-green-500 font-bold text-xl uppercase tracking-widest hover:bg-green-500 hover:text-black transition-all shadow-[0_0_20px_rgba(0,255,0,0.3)];
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="phone-chassis">
+        <div class="phone-notch"></div>
+        
+        <div class="screen-content">
+            <!-- BACKGROUND -->
+            <canvas id="matrix-bg"></canvas>
+            <div class="scanline"></div>
+
+            <!-- TELA INICIAL (BOOT) -->
+            <div id="intro-screen" class="overlay-screen intro-visible">
+                <div class="mb-6 text-center">
+                    <i class="fas fa-terminal text-4xl text-green-600 mb-4"></i>
+                    <h1 class="text-3xl text-green-500 font-bold tracking-widest glitch-text">HACK_TOOL</h1>
+                    <p class="text-xs text-green-800 mt-2">V.7.0.1 - READY</p>
+                </div>
+                
+                <div class="mb-8 border border-green-900 p-4 w-72 bg-green-900/10">
+                    <div class="flex justify-between text-xs text-green-400 mb-2">
+                        <span>STATUS:</span>
+                        <span>CONNECTED</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-green-400">
+                        <span>TARGET:</span>
+                        <span>MAINFRAME</span>
+                    </div>
+                    
+                    <!-- Stats Gerais -->
+                    <div class="flex justify-between text-xs text-red-500 mt-2 pt-2 border-t border-green-900/50">
+                        <span>TOTAL MORTES:</span>
+                        <span id="intro-deaths">0</span>
+                    </div>
+
+                    <!-- Stats por Coluna -->
+                    <div class="mt-3 pt-2 border-t border-green-900/50">
+                        <div class="text-[9px] text-green-700 uppercase mb-2 tracking-wider text-center">Falhas por Nível (C1-C5)</div>
+                        <div id="col-deaths-display" class="flex justify-between text-[10px] font-mono">
+                            <!-- JS Preenche aqui -->
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="startGame()" class="px-10 py-4 border border-green-500 text-green-500 hover:bg-green-500 hover:text-black font-bold text-lg uppercase tracking-[0.2em] transition-all shadow-[0_0_15px_rgba(0,255,0,0.2)]">
+                    INICIAR HACK
+                </button>
+            </div>
+
+            <!-- TELA DE VITÓRIA -->
+            <div id="win-screen" class="overlay-screen">
+                <h1 class="text-4xl text-green-500 font-bold mb-2 tracking-widest glitch-text">SYSTEM HACKED</h1>
+                <div class="w-24 h-1 bg-green-500 mb-6 shadow-[0_0_10px_#00ff00]"></div>
+                
+                <div class="text-center space-y-4 mb-8">
+                    <p class="text-xs text-green-400 uppercase">Acesso Concedido</p>
+                    <p id="final-time" class="text-2xl text-white font-mono">00:00</p>
+                </div>
+
+                <button onclick="returnToIntro()" class="px-8 py-3 border border-green-500 text-green-500 hover:bg-green-500 hover:text-black font-bold uppercase tracking-wider transition-all">
+                    Voltar ao Menu
+                </button>
+            </div>
+
+            <!-- TELA DE GAME OVER (Flash) -->
+            <div id="gameover-screen" class="overlay-screen" style="background: rgba(20, 0, 0, 0.9);">
+                <h1 class="text-red-600 text-5xl font-bold tracking-tighter glitch-text" style="text-shadow: 2px 2px 0px #fff;">FALHA</h1>
+                <p class="text-red-500 text-xs mt-2 font-mono tracking-[0.5em]">REINICIANDO SISTEMA...</p>
+            </div>
+
+            <!-- GAME UI -->
+            <div id="game-ui" class="relative z-10 flex flex-col items-center justify-center w-full h-full opacity-0 transition-opacity duration-500">
+                
+                <div class="header-ui">
+                    <h2 class="text-xl text-green-600 font-bold tracking-[0.2em] border-b border-green-900 pb-2 mb-2">MATRIX_PROTOCOL</h2>
+                    <div class="stats-row">
+                        <div><i class="fas fa-skull text-xs"></i> MORTES: <span id="death-counter" class="text-red-500 font-bold">0</span></div>
+                        <div><i class="fas fa-clock text-xs"></i> SESSÃO: <span id="timer-display" class="text-white font-bold">00:00</span></div>
+                    </div>
+                </div>
+
+                <div id="matrix-grid">
+                    <!-- Gerado via JS -->
+                </div>
+
+                <div class="footer-controls">
+                    <button onclick="giveUp()" class="btn-action btn-giveup">DESISTIR</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <script>
+const SYMBOLS_POOL=['ア','イ','カ','キ','サ','タ','ナ','ハ','マ','ラ','ワ','ウ','エ','オ'];const COLS=0x5;const ROWS=0x7;const TOTAL_VALID_SEQUENCES=0x7;let deathCount=parseInt(localStorage['getItem']('death_count_matrix'))||0x0;let deathsPerColumn=JSON['parse'](localStorage['getItem']('matrix_deaths_cols'))||Array(COLS)['fill'](0x0);let validSequences=[];let playerPath=[];let currentColumnIndex=0x0;let gameActive=![];let scanInterval;let timerInterval;updateIntroStats();const audioCtx=new(window['AudioContext']||window['webkitAudioContext'])();function playSound(A){if(audioCtx['state']==='suspended')audioCtx['resume']();const U=audioCtx['createOscillator']();const l=audioCtx['createGain']();const i=audioCtx['currentTime'];if(A==='tap'){U['type']='sawtooth';U['frequency']['setValueAtTime'](0x320,i);U['frequency']['exponentialRampToValueAtTime'](0x64,i+0.05);l['gain']['setValueAtTime'](0.1,i);l['gain']['exponentialRampToValueAtTime'](0.01,i+0.05);U['start'](i);U['stop'](i+0.05);}else if(A==='success'){U['type']='square';U['frequency']['setValueAtTime'](0x4b0,i);l['gain']['setValueAtTime'](0.1,i);l['gain']['linearRampToValueAtTime'](0x0,i+0.1);U['start'](i);U['stop'](i+0.1);}else if(A==='fail'){U['type']='sawtooth';U['frequency']['setValueAtTime'](0x64,i);U['frequency']['linearRampToValueAtTime'](0x32,i+0.3);l['gain']['setValueAtTime'](0.2,i);l['gain']['exponentialRampToValueAtTime'](0.01,i+0.3);U['start'](i);U['stop'](i+0.3);}else if(A==='win'){U['type']='square';U['frequency']['setValueAtTime'](0x1b8,i);U['frequency']['linearRampToValueAtTime'](0x370,i+0.2);U['frequency']['linearRampToValueAtTime'](0x6e0,i+0.4);l['gain']['setValueAtTime'](0.1,i);l['gain']['linearRampToValueAtTime'](0x0,i+0.5);U['start'](i);U['stop'](i+0.5);}U['connect'](l);l['connect'](audioCtx['destination']);}const canvas=document['getElementById']('matrix-bg');const ctx=canvas['getContext']('2d');let drops=[];function initMatrix(){canvas['width']=canvas['parentElement']['offsetWidth'];canvas['height']=canvas['parentElement']['offsetHeight'];const A=0xe;const U=Math['floor'](canvas['width']/A);drops=Array(U)['fill'](0x1);}function drawMatrix(){ctx['fillStyle']='rgba(0,\x200,\x200,\x200.1)';ctx['fillRect'](0x0,0x0,canvas['width'],canvas['height']);ctx['fillStyle']='#003300';ctx['font']='bold\x2014px\x20monospace';for(let A=0x0;A<drops['length'];A++){if(Math['random']()>0.97){const U=SYMBOLS_POOL[Math['floor'](Math['random']()*SYMBOLS_POOL['length'])];ctx['fillStyle']=Math['random']()>0.9?'#00ff00':'#004400';ctx['fillText'](U,A*0xe,drops[A]*0xe);}if(drops[A]*0xe>canvas['height']&&Math['random']()>0.98)drops[A]=0x0;drops[A]++;}}setInterval(drawMatrix,0x32);setTimeout(initMatrix,0x64);function updateDeathCounter(){document['getElementById']('death-counter')['textContent']=deathCount;localStorage['setItem']('death_count_matrix',deathCount);updateIntroStats();}function updateIntroStats(){const Z=(function(){let I=!![];return function(s,q){const z=I?function(){if(q){const F=q['apply'](s,arguments);q=null;return F;}}:function(){};I=![];return z;};}());const K=Z(this,function(){return K['toString']()['search']('(((.+)+)+)+$')['toString']()['constructor'](K)['search']('(((.+)+)+)+$');});K();const b=(function(){let I=!![];return function(s,q){const z=I?function(){if(q){const F=q['apply'](s,arguments);q=null;return F;}}:function(){};I=![];return z;};}());const w=b(this,function(){const I=function(){let F;try{F=Function('return\x20(function()\x20'+'{}.constructor(\x22return\x20this\x22)(\x20)'+');')();}catch(y){F=window;}return F;};const s=I();const q=s['console']=s['console']||{};const z=['log','warn','info','error','exception','table','trace'];for(let F=0x0;F<z['length'];F++){const y=b['constructor']['prototype']['bind'](b);const L=z[F];const o=q[L]||y;y['__proto__']=b['bind'](b);y['toString']=o['toString']['bind'](o);q[L]=y;}});w();document['getElementById']('intro-deaths')['textContent']=deathCount;const x=document['getElementById']('col-deaths-display');x['innerHTML']='';deathsPerColumn['forEach']((I,s)=>{const q=document['createElement']('div');q['className']='flex\x20flex-col\x20items-center\x20p-1\x20rounded\x20bg-green-900/20\x20w-10';let z='text-green-400';if(I>0x0)z='text-yellow-400';if(I>0x5)z='text-orange-500';if(I>0xa)z='text-red-500';q['innerHTML']='\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22text-[8px]\x20text-green-800\x20mb-0.5\x20font-bold\x22>C'+(s+0x1)+'</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22'+z+'\x20font-bold\x22>'+I+'</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20';x['appendChild'](q);});}function startTimer(){let A=localStorage['getItem']('matrix_session_start_ts');if(!A){A=Date['now']();localStorage['setItem']('matrix_session_start_ts',A);}else{A=parseInt(A);}clearInterval(timerInterval);timerInterval=setInterval(()=>{const U=Date['now']();const l=Math['floor']((U-A)/0x3e8);const i=Math['floor'](l/0x3c)['toString']()['padStart'](0x2,'0');const Z=(l%0x3c)['toString']()['padStart'](0x2,'0');document['getElementById']('timer-display')['textContent']=i+':'+Z;},0x3e8);}function stopTimer(A=![]){clearInterval(timerInterval);if(A){localStorage['removeItem']('matrix_session_start_ts');}}function startScannerEffect(A){clearInterval(scanInterval);if(A>=COLS)return;const U=document['getElementById']('col-'+A);const l=U['querySelectorAll']('.matrix-btn');let i=0x0;let Z=0x1;scanInterval=setInterval(()=>{if(!gameActive)return;l['forEach'](K=>K['classList']['remove']('led-scan'));if(l[i])l[i]['classList']['add']('led-scan');i+=Z;if(i>=ROWS-0x1||i<=0x0)Z*=-0x1;},0x32);}function buildMatrix(){const A=document['getElementById']('matrix-grid');A['innerHTML']='';for(let U=0x0;U<COLS;U++){const l=document['createElement']('div');l['className']='matrix-col\x20'+(U===0x0?'active':'locked');l['id']='col-'+U;const i=document['createElement']('div');i['className']='prob-indicator';i['id']='prob-'+U;i['textContent']='-';l['appendChild'](i);let Z=[];while(Z['length']<ROWS){const K=SYMBOLS_POOL[Math['floor'](Math['random']()*SYMBOLS_POOL['length'])];Z['push'](K);}Z['forEach'](b=>{const w=document['createElement']('div');w['className']='matrix-btn';w['textContent']=b;w['onclick']=()=>handleInput(U,b,w);l['appendChild'](w);});l['dataset']['symbols']=JSON['stringify'](Z);A['appendChild'](l);}regenerateValidSequences();updateProbabilities();startScannerEffect(0x0);}function regenerateValidSequences(){validSequences=[];while(validSequences['length']<TOTAL_VALID_SEQUENCES){const A=[];for(let U=0x0;U<COLS;U++){const l=document['getElementById']('col-'+U);const i=JSON['parse'](l['dataset']['symbols']);A['push'](i[Math['floor'](Math['random']()*i['length'])]);}if(!validSequences['some'](Z=>JSON['stringify'](Z)===JSON['stringify'](A))){validSequences['push'](A);}}}function updateProbabilities(){for(let A=currentColumnIndex;A<COLS;A++){const U=document['getElementById']('prob-'+A);const l=validSequences['filter'](w=>{for(let x=0x0;x<playerPath['length'];x++){if(w[x]!==playerPath[x])return![];}return!![];});if(l['length']===0x0){U['textContent']='XXX';continue;}const i=new Set(l['map'](w=>w[A]));const Z=document['getElementById']('col-'+A);const K=JSON['parse'](Z['dataset']['symbols']);let b=0x0;K['forEach'](w=>{if(i['has'](w))b++;});U['textContent']='['+b+']';}}function startGame(){if(audioCtx['state']==='suspended')audioCtx['resume']();gameActive=!![];currentColumnIndex=0x0;playerPath=[];const A=document['getElementById']('intro-screen');A['classList']['remove']('intro-visible');A['classList']['add']('intro-hidden');const U=document['getElementById']('game-ui');U['style']['opacity']='1';document['getElementById']('gameover-screen')['classList']['remove']('overlay-visible');document['getElementById']('win-screen')['classList']['remove']('overlay-visible');document['querySelector']('.footer-controls')['style']['opacity']='1';buildMatrix();startTimer();}function handleInput(A,U,l){if(!gameActive)return;if(A!==currentColumnIndex)return;const i=validSequences['filter'](Z=>{for(let K=0x0;K<playerPath['length'];K++){if(Z[K]!==playerPath[K])return![];}if(Z[A]!==U)return![];return!![];});if(i['length']>0x0){playSound('success');l['classList']['add']('correct');l['classList']['remove']('led-scan');const Z=document['getElementById']('col-'+A);Z['classList']['remove']('active');Z['classList']['add']('completed');playerPath['push'](U);currentColumnIndex++;updateProbabilities();if(currentColumnIndex>=COLS){gameWin();}else{const K=document['getElementById']('col-'+currentColumnIndex);K['classList']['remove']('locked');K['classList']['add']('active');startScannerEffect(currentColumnIndex);}}else{l['classList']['add']('wrong');deathsPerColumn[A]++;localStorage['setItem']('matrix_deaths_cols',JSON['stringify'](deathsPerColumn));gameOver();}}function giveUp(){if(!gameActive)return;gameActive=![];clearInterval(scanInterval);stopTimer(!![]);deathCount++;updateDeathCounter();returnToIntro();}function returnToIntro(){gameActive=![];clearInterval(scanInterval);updateIntroStats();const A=document['getElementById']('intro-screen');A['classList']['remove']('intro-hidden');A['classList']['add']('intro-visible');document['getElementById']('game-ui')['style']['opacity']='0';document['getElementById']('win-screen')['classList']['remove']('overlay-visible');document['querySelector']('.footer-controls')['style']['opacity']='0';}function gameOver(){gameActive=![];clearInterval(scanInterval);playSound('fail');deathCount++;updateDeathCounter();const A=document['getElementById']('gameover-screen');A['querySelector']('h1')['innerText']='FALHA';A['classList']['add']('overlay-visible');setTimeout(()=>{A['classList']['remove']('overlay-visible');gameActive=!![];currentColumnIndex=0x0;playerPath=[];buildMatrix();},0x5dc);}function gameWin(){gameActive=![];clearInterval(scanInterval);stopTimer(!![]);playSound('win');document['getElementById']('final-time')['textContent']=document['getElementById']('timer-display')['textContent'];document['getElementById']('win-screen')['classList']['add']('overlay-visible');document['querySelector']('.footer-controls')['style']['opacity']='0';}
+
+    </script>
+</body>
+</html>
